@@ -1,0 +1,6 @@
+.venv/
+data/videos/
+outputs/
+runs/
+*.pt
+__pycache__/
