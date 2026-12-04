@@ -1,0 +1,10 @@
+path: '/home/hiughetlinux/hoc-software/Vehicle_Detection/data/yolo'
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: motorcycle
+  1: car
+  2: bus
+  3: truck
+  4: bicycle

@@ -1,0 +1,2 @@
+- Xe máy chiếu đèn chói vẫn phải gán nhãn xe máy.
+- Xe đỗ bên đường, không có driver vẫn phải gán nhãn.
