@@ -15,6 +15,7 @@ ap.add_argument('--split', default='val', help='val | test | all (test chỉ dù
 ap.add_argument('--stride', type=int, default=2); ap.add_argument('--conf', type=float, default=0.1)
 ap.add_argument('--videos', default='data/videos'); ap.add_argument('--tol', type=float, default=1.5)
 ap.add_argument('--tracker', default='bytetrack_custom.yaml')
+ap.add_argument('--imgsz', type=int, default=960)
 a = ap.parse_args()
 
 lines = pd.read_csv('data/gt/lines.csv').set_index('clip')
@@ -33,7 +34,7 @@ for clip in lines.index:
     subprocess.run([sys.executable, 'scripts/count_baseline.py', '--video', vids[0], '--weights', a.weights,
                     '--line', *[str(v) for v in lines.loc[clip, ['x1', 'y1', 'x2', 'y2']]],
                     '--stride', str(a.stride), '--conf', str(a.conf), '--classes', *map(str, a.classes),
-                    '--out_dir', out_dir, '--tracker', a.tracker], check=True, capture_output=True)
+                    '--out_dir', out_dir, '--tracker', a.tracker, '--imgsz', str(a.imgsz)], check=True, capture_output=True)
     ev = f'{out_dir}/{clip}_events.csv'
     try: pred = pd.read_csv(ev)
     except pd.errors.EmptyDataError: pred = pd.DataFrame(columns=COLS)

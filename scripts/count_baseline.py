@@ -49,7 +49,7 @@ COLORS = {'motorcycle': (0, 165, 255), 'car': (0, 220, 0), 'bus': (255, 120, 0),
 
 
 for r in model.track(source=a.video, tracker=a.tracker, imgsz=a.imgsz, conf=a.conf, classes=CLASSES,
-                     vid_stride=a.stride, stream=True, persist=True, verbose=False):
+                     vid_stride=a.stride, stream=True, persist=True, verbose=False, agnostic_nms=True):
     frame, t = r.orig_img.copy(), k * a.stride / fps; k += 1
     if r.boxes.id is not None:
         for (cx, cy, w, h), tid, c in zip(r.boxes.xywh.cpu().numpy(), r.boxes.id.int().tolist(), r.boxes.cls.int().tolist()):
@@ -61,8 +61,8 @@ for r in model.track(source=a.video, tracker=a.tracker, imgsz=a.imgsz, conf=a.co
                 counted.add(tid)
             if s != 0: last_side[tid] = s
             x1, y1, x2, y2 = int(cx - w/2), int(cy - h/2), int(cx + w/2), int(cy + h/2)
-            name = model.names[c]
-            draw_box(frame, x1, y1, x2, y2, f'{name} {tid}', COLORS.get(name, (200, 200, 200)), SCALE, THICK)
+            cls_name = model.names[votes[tid].most_common(1)[0][0]]
+            draw_box(frame, x1, y1, x2, y2, f'{cls_name} {tid}', COLORS.get(cls_name, (200, 200, 200)), SCALE, THICK)
     cv2.line(frame, tuple(A.astype(int)), tuple(B.astype(int)), (0, 0, 255), 2)
     draw_counts(frame, events, SCALE, THICK)
     writer.write(frame)

@@ -2,6 +2,6 @@ tracker_type: bytetrack
 track_high_thresh: 0.25    # Ngưỡng tin cậy vòng 1 (ghép các detection rõ nét)
 track_low_thresh: 0.1      # Ngưỡng tin cậy vòng 2 (giữ lại xe bị che khuất một phần có conf thấp)
 new_track_thresh: 0.25     # Ngưỡng tối thiểu để khởi tạo một track_id mới
-track_buffer: 90           # Số khung hình giữ lại ID trong bộ nhớ khi xe bị mất dấu (mặc định: 30)
-match_thresh: 0.85         # Ngưỡng khoảng cách khớp (1 - IoU); tăng nhẹ lên 0.85 giúp nối lại xe bị lệch quỹ đạo sau khi khuất
+track_buffer: 60           # Số khung hình giữ lại ID trong bộ nhớ khi xe bị mất dấu (mặc định: 30)
+match_thresh: 0.85         # Ngưỡng khoảng cách khớp (1 - IoU)
 fuse_score: True           # Kết hợp điểm tin cậy (conf) với độ chồng lấn (IoU) khi tính chi phí ghép
