@@ -27,6 +27,7 @@ LINE_PRESETS = {
     "Dọc (giữa khung hình)": (0.50, 0.10, 0.50, 0.90),
 }
 
+MAX_SEC = 60
 
 @st.cache_resource
 def load_model(path: str):
@@ -36,6 +37,10 @@ def load_model(path: str):
 
 def first_frame(path: str):
     cap = cv2.VideoCapture(path)
+    dur = cap.get(cv2.CAP_PROP_FRAME_COUNT) / (cap.get(cv2.CAP_PROP_FPS) or 30)
+    if dur > MAX_SEC:
+        st.error(f"Video dài {dur:.0f}s, bản demo chỉ nhận tối đa {MAX_SEC}s.")
+        st.stop()
     ok, frame = cap.read()
     cap.release()
     return frame if ok else None

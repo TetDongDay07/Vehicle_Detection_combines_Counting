@@ -1,7 +1,6 @@
 .venv/
-data
+data/
 outputs/
 runs/
 *.pt
 __pycache__/
-data/yolo/images
