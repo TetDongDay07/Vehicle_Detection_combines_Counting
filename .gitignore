@@ -2,5 +2,4 @@
 data/
 outputs/
 runs/
-*.pt
 __pycache__/
