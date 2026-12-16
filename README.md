@@ -50,7 +50,7 @@ flowchart LR
 | Phần cứng      | Google Colab, GPU T4, khoảng 0,34 giờ                                        |
 | Phiên bản      | `ultralytics==8.4.218`                                                       |
 
-Notebook huấn luyện: [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb). Log và đồ thị của lần train: [`training_y8s_960`](training/y8s_960/). Notebook cần gói dữ liệu `colab_pkg.zip` (không công khai) nên không chạy lại hoàn toàn được nếu thiếu dữ liệu.
+Notebook huấn luyện: [`notebook/train_colab.ipynb`](notebook/train_colab.ipynb). Log và đồ thị của lần train: [`training_y8s_960`](training_y8s_960). Notebook cần gói dữ liệu `colab_pkg.zip` (không công khai) nên không chạy lại hoàn toàn được nếu thiếu dữ liệu.
 
 Trọng số:  [models/best.pt].
 
