@@ -15,6 +15,53 @@ from src.counting import CountConfig, process_video, reencode_h264
 st.set_page_config(page_title="Đếm phương tiện", layout="wide")
 st.title("Đếm phương tiện qua vạch")
 
+ASSETS = ROOT / "assets"
+
+
+def show_asset(name, kind="image", caption=None):
+    """Hiện file minh họa nếu có, bỏ qua nếu thiếu để app không bị lỗi."""
+    p = ASSETS / name
+    if not p.exists():
+        return
+    if kind == "video":
+        st.video(str(p))
+    else:
+        st.image(str(p), caption=caption, use_container_width=True)
+
+
+def show_guide():
+    # Mở sẵn khi chưa có video, tự thu gọn sau khi người dùng đã tải video lên
+    with st.expander("📖 Hướng dẫn sử dụng", expanded="video_path" not in st.session_state):
+        t1, t2, t3 = st.tabs(["Các bước", "Video minh họa", "Quay video thế nào"])
+        with t1:
+            st.markdown(
+                """
+1. **Tải video** (mp4, mov, avi; tối đa 60 giây) ở khung bên dưới, hoặc bấm *Dùng video mẫu*.
+2. **Đặt vạch đếm**: chọn một mẫu vạch rồi bấm *Áp dụng*, hoặc kéo bốn thanh trượt `x1, y1, x2, y2`.
+   Đường màu đỏ trên ảnh là vạch; chấm xanh lá là điểm đầu, chấm xanh lơ là điểm cuối.
+3. **Chọn mô hình** ở thanh bên. Bật *So sánh* để chạy cả mô hình fine-tune lẫn COCO gốc.
+4. Bấm **Chạy đếm** và chờ thanh tiến độ. Kết quả gồm video có chú thích, biểu đồ và bảng sự kiện (có nút tải CSV).
+"""
+            )
+        
+        with t2:
+            show_asset("demo.mp4", kind="video")
+            if not (ASSETS / "demo.mp4").exists():
+                st.info("Chưa có video minh họa.")
+        with t3:
+            st.markdown(
+                """
+- Camera **cố định**, không rung, quay chéo từ trên cao xuống.
+- Đặt vạch ở đoạn xe **đi rõ và không bị che nhiều**, vuông góc với hướng xe chạy.
+- Tránh đặt vạch sát mép khung hình hoặc chỗ xe đứng yên lâu (đèn đỏ), vì xe dừng sát vạch dễ bị đếm nhầm.
+- Ban đêm vẫn dùng được thoải mái.
+- Video **ngắn** (dưới 60 giây) sẽ xử lý nhanh hơn.
+"""
+            )
+
+
+show_guide()
+
 DEFAULT_WEIGHTS = {
     "Fine-tune (best.pt)": ROOT / "models/best.pt",
     "COCO (yolov8s.pt)": ROOT / "models/yolov8s.pt",
@@ -80,24 +127,38 @@ with st.sidebar:
     st.divider()
     st.header("Tham số xử lý")
     d = CountConfig()
-    conf = st.slider("Ngưỡng conf", 0.05, 0.90, d.conf, 0.01)
-    stride = st.select_slider("Stride (bỏ khung)", [1, 2, 3, 4], d.stride)
-    min_hits = st.slider("min_hits", 1, 15, d.min_hits)
+    conf = st.slider("Ngưỡng conf", 0.05, 0.90, d.conf, 0.01,
+                 help="Thấp: phát hiện nhiều xe hơn nhưng dễ nhầm. Cao: ít nhầm nhưng bỏ sót xe.")
+    stride = st.select_slider("Stride (bỏ khung)", [1, 2, 3, 4], d.stride,
+                          help="Xử lý mỗi N khung. Lớn hơn thì nhanh hơn nhưng dễ mất dấu xe.")
+    min_hits = st.slider("min_hits", 1, 15, d.min_hits,
+                     help="Số khung tối thiểu một xe phải xuất hiện mới được đếm, để loại nhiễu.")
     st.caption(f"imgsz={d.imgsz}, tracker={d.tracker}")
 
 # ---- Tải video ----
+SAMPLE = ASSETS / "sample.mp4"
+
 up = st.file_uploader("Chọn video", type=["mp4", "mov", "avi"])
-if up is None:
-    st.info("Hãy tải một video lên để bắt đầu.")
+if SAMPLE.exists() and st.button("Hoặc dùng video mẫu"):
+    st.session_state["sample_mode"] = True
+if up is not None:
+    st.session_state["sample_mode"] = False
+
+if up is not None:
+    name, size, data = up.name, up.size, up.getbuffer()
+elif st.session_state.get("sample_mode"):
+    name, size, data = SAMPLE.name, SAMPLE.stat().st_size, SAMPLE.read_bytes()
+else:
+    st.info("Hãy tải một video lên hoặc dùng video mẫu để bắt đầu.")
     st.stop()
 
-file_sig = (up.name, up.size)
+file_sig = (name, size)
 if st.session_state.get("file_sig") != file_sig:
     cleanup_dir(st.session_state.get("tmp"))
     tmp = tempfile.mkdtemp()
-    p = os.path.join(tmp, up.name)
+    p = os.path.join(tmp, name)
     with open(p, "wb") as f:
-        f.write(up.getbuffer())
+        f.write(data)
     st.session_state.update(file_sig=file_sig, video_path=p, tmp=tmp, result=None)
 
 video_path = st.session_state["video_path"]
