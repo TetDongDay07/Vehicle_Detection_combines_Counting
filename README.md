@@ -1,4 +1,4 @@
-# Đếm phương tiện qua vạch trên video đường phố Việt Nam
+#🏍Đếm phương tiện qua vạch trên video đường phố Việt Nam
 
 Hệ thống phát hiện, theo dõi và **đếm phương tiện cắt qua một vạch** trong video giao thông tự quay ở Việt Nam (ban ngày và ban đêm, nhiều xe máy). Mô hình YOLOv8s được fine-tune trên dữ liệu tự thu thập, kết hợp ByteTrack để gán ID cho từng xe, và có giao diện Streamlit để tải video, đặt vạch đếm và so sánh mô hình.
 
